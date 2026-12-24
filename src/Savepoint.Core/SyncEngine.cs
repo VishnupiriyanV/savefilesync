@@ -35,7 +35,7 @@ public sealed class SyncEngine(ICloudStore cloud, LocalStore local, PathMapper p
         try
         {
             var scan = location.Scan(ct);
-            return new GameState(game, Compare(game, scan), location.Path, scan);
+            return new GameState(game, Compare(game, location, scan), location.Path, scan);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -136,7 +136,7 @@ public sealed class SyncEngine(ICloudStore cloud, LocalStore local, PathMapper p
             if (after?.Hash != packed.Hash)
                 throw new SavepointException("The saves changed while they were being read. Close the game and try again.");
 
-            var status = Compare(seen, packed);
+            var status = Compare(seen, location, packed);
             if (status == SyncStatus.InSync)
                 return await CheckAsync(seen, ct);
             if (status != SyncStatus.LocalNewer && !replaceCloud)
@@ -163,7 +163,7 @@ public sealed class SyncEngine(ICloudStore cloud, LocalStore local, PathMapper p
             // This makes the upload official, so from here it's too late to cancel.
             ct = CancellationToken.None;
             await cloud.WriteJsonAsync(GameFile(seen.Id), updated, ct);
-            local.Update(seen.Id, g => g.SyncedHash = snapshot.Hash);
+            local.MarkSynced(seen.Id, snapshot.Hash, location.Path);
             await TryAsync(async () =>
             {
                 await RecordAsync(updated, HistoryAction.Uploaded, snapshot, ct);
@@ -212,7 +212,7 @@ public sealed class SyncEngine(ICloudStore cloud, LocalStore local, PathMapper p
         // Going back to an older version leaves this PC ahead of the cloud, so what
         // we last agreed on is the cloud's current version and not the restored one.
         var synced = plan.Game.Head?.Hash ?? plan.Snapshot.Hash;
-        local.Update(plan.Game.Id, g => g.SyncedHash = synced);
+        local.MarkSynced(plan.Game.Id, synced, plan.Location.Path);
         await TryAsync(() => RecordAsync(plan.Game, HistoryAction.Restored, plan.Snapshot, CancellationToken.None));
         return await CheckAsync(plan.Game, CancellationToken.None);
     }
@@ -250,18 +250,19 @@ public sealed class SyncEngine(ICloudStore cloud, LocalStore local, PathMapper p
         return path is null ? null : new SaveLocation(path, game.IsFile, game.EntryName);
     }
 
-    private SyncStatus Compare(Game game, LocalScan? scan)
+    private SyncStatus Compare(Game game, SaveLocation location, LocalScan? scan)
     {
         if (game.Head is null)
             return scan is null ? SyncStatus.Empty : SyncStatus.LocalNewer;
         if (scan is null)
             return SyncStatus.NotOnThisPc;
 
-        var synced = local.Get(game.Id).SyncedHash;
+        var last = local.Get(game.Id);
+        var synced = last.SyncedPath is { } path && PathMapper.SamePath(path, location.Path) ? last.SyncedHash : null;
         if (scan.Hash == game.Head.Hash)
         {
             if (synced != scan.Hash)
-                local.Update(game.Id, g => g.SyncedHash = scan.Hash);
+                local.MarkSynced(game.Id, scan.Hash, location.Path);
             return SyncStatus.InSync;
         }
 

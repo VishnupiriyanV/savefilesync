@@ -8,6 +8,9 @@ public sealed class LocalGame
     /// <summary>Content hash both sides had after the last sync. Tells us which side moved since.</summary>
     public string? SyncedHash { get; set; }
 
+    /// <summary>Where that was. The hash says nothing about any other folder.</summary>
+    public string? SyncedPath { get; set; }
+
     public string? PathOverride { get; set; }
 }
 
@@ -50,6 +53,12 @@ public sealed class LocalStore
             Save();
         }
     }
+
+    public void MarkSynced(string gameId, string hash, string path) => Update(gameId, game =>
+    {
+        game.SyncedHash = hash;
+        game.SyncedPath = path;
+    });
 
     public void Forget(string gameId)
     {

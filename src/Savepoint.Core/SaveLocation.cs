@@ -84,7 +84,9 @@ public sealed record SaveLocation(string Path, bool IsFile, string EntryName)
     public static string HashOf(IEnumerable<SaveFile> files)
     {
         var text = new StringBuilder();
-        foreach (var file in files.OrderBy(f => f.Path, StringComparer.Ordinal))
+        // Windows doesn't care about case in file names, so neither does the hash.
+        var named = files.Select(f => (Path: f.Path.ToLowerInvariant(), f.Hash));
+        foreach (var file in named.OrderBy(f => f.Path, StringComparer.Ordinal).ThenBy(f => f.Hash, StringComparer.Ordinal))
             text.Append(file.Path).Append('\0').Append(file.Hash).Append('\n');
         return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text.ToString())));
     }

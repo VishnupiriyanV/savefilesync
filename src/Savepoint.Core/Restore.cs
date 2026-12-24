@@ -15,11 +15,13 @@ public sealed record RestorePlan(
 {
     public bool ChangesNothing => Create.Count + Replace.Count + Delete.Count == 0;
 
+    internal static StringComparer FileNames { get; } =
+        OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+
     internal static RestorePlan Build(Game game, Snapshot snapshot, SaveLocation location, LocalScan? current)
     {
-        var names = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
-        var here = (current?.Files ?? []).ToDictionary(f => f.Path, names);
-        var incoming = snapshot.Files.Select(f => f.Path).ToHashSet(names);
+        var here = (current?.Files ?? []).ToDictionary(f => f.Path, FileNames);
+        var incoming = snapshot.Files.Select(f => f.Path).ToHashSet(FileNames);
 
         var create = new List<SaveFile>();
         var replace = new List<SaveFile>();
@@ -139,7 +141,7 @@ internal sealed class Restorer(LocalStore local)
     private static void Undo(RestorePlan plan, List<SaveFile> touched, string? backup, string staging)
     {
         using var zip = backup is null ? null : ZipFile.OpenRead(backup);
-        var originals = (plan.Current?.Files ?? []).ToDictionary(f => f.Path);
+        var originals = (plan.Current?.Files ?? []).ToDictionary(f => f.Path, RestorePlan.FileNames);
         var failed = false;
         foreach (var file in touched)
         {
@@ -149,7 +151,7 @@ internal sealed class Restorer(LocalStore local)
                 if (!plan.Create.Contains(file) && originals.TryGetValue(file.Path, out var original))
                 {
                     var temp = Path.Combine(staging, "undo");
-                    zip!.GetEntry(file.Path)!.ExtractToFile(temp, overwrite: true);
+                    zip!.GetEntry(original.Path)!.ExtractToFile(temp, overwrite: true);
                     Place(temp, target, original.ModifiedUtc);
                 }
                 else if (File.Exists(target))

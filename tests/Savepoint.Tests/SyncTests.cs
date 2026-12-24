@@ -250,6 +250,56 @@ public sealed class SyncTests : IDisposable
         Assert.Equal(_alice.Saves, onAlice.LocalPath);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Moving_to_a_folder_with_other_saves_is_a_conflict(bool forEveryPc)
+    {
+        await AliceSyncs();
+        await _bob.Restore();
+        var before = (await _alice.State()).Game;
+        foreach (var pc in new[] { _alice, _bob })
+        {
+            Directory.CreateDirectory(Path.Combine(pc.Home, "Other"));
+            File.WriteAllText(Path.Combine(pc.Home, "Other", "slot1.sav"), "unrelated");
+        }
+
+        var moved = await _alice.Engine.EditAsync(
+            before.Id, "Game", path: Path.Combine(_alice.Home, "Other"), pathForEveryPc: forEveryPc);
+        Assert.Equal(SyncStatus.Conflict, moved.Status);
+        await Assert.ThrowsAsync<SavepointException>(() => _alice.Upload());
+
+        // Bob never picked a folder himself, so he follows the shared one.
+        Assert.Equal(forEveryPc ? SyncStatus.Conflict : SyncStatus.InSync, (await _bob.State()).Status);
+        Assert.Equal(before.Head!.Id, (await _bob.State()).Game.Head!.Id);
+    }
+
+    [Fact]
+    public async Task Undo_finds_files_whose_name_only_differs_in_case()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Needs a case-insensitive file system.");
+        _alice.Write("Slot1.sav", "cloud 1");
+        _alice.Write("z.sav", "cloud z");
+        await _alice.Engine.AddAsync("Game", _alice.Saves);
+        await _alice.Upload();
+
+        // A folder in the way of the temp file makes z.sav fail after Slot1.sav was replaced.
+        _bob.Write("slot1.sav", "bob 1");
+        _bob.Write("z.sav", "bob z");
+        Directory.CreateDirectory(Path.Combine(_bob.Saves, "z.sav.savepoint-tmp"));
+
+        await Assert.ThrowsAsync<SavepointException>(() => _bob.Restore());
+        Assert.Equal("bob 1", _bob.Read("slot1.sav"));
+        Assert.Equal("bob z", _bob.Read("z.sav"));
+    }
+
+    [Fact]
+    public void Renaming_only_the_case_is_not_a_change()
+    {
+        SaveFile File(string name) => new(name, "abc", 1, default);
+        Assert.Equal(SaveLocation.HashOf([File("Slot1.sav")]), SaveLocation.HashOf([File("slot1.sav")]));
+    }
+
     [Fact]
     public async Task Covers_sync_and_get_replaced()
     {
