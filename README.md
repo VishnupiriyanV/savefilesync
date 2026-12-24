@@ -22,23 +22,23 @@ Google account and your games, pictures, saves and sync history are all there.
 ## Install
 
 Download `SavefileSync.exe` from the [latest release](https://github.com/VishnupiriyanV/savefilesync/releases/latest)
-and run it. There's no installer. On first start it asks for a Google login key, which you make once:
+and run it. There's no installer. On first start it asks for a Google login key, which
+you make once.
 
 ## Google login key (once, about 10 minutes)
 
-Google wants every app that uses Drive to have its own key.
+Google wants the app to have its own key before it may use your Drive. In short:
 
-1. Open [Google Cloud](https://console.cloud.google.com/projectcreate) and create a project. Any name works.
-2. Open the [Drive API page](https://console.cloud.google.com/apis/library/drive.googleapis.com) and press **Enable**.
-3. Open [Google Auth Platform](https://console.cloud.google.com/auth/overview), press **Get started**, enter an
-   app name and your email, and choose **External** as the audience.
-4. Under **Audience**, press **Publish app**. In "Testing" mode Google signs you out every 7 days.
-5. Under **Clients**, create a client of type **Desktop app** and download the JSON file.
+1. Create a Google Cloud project and turn on the Drive API.
+2. Fill in the consent screen, with **External** as the audience.
+3. Add your own Google account under **Test users**.
+4. Create a client of type **Desktop app** and download the JSON file.
+5. Pick that file in Savefile Sync and sign in.
 
-Pick that file when Savefile Sync asks for it. On another PC you need the same file again.
+**[The setup guide](docs/google-setup.md) has every click, and what to do if Google says "Access blocked".**
 
-To avoid that, save it as `src/SavefileSync/client_secret.json` and build your own exe with the key inside. A new
-PC then only needs that exe and your login. Keep this exe to yourself:
+On another PC you need the same file again. To avoid that, save it as `src/SavefileSync/client_secret.json`
+and build your own exe with the key inside. A new PC then only needs that exe and your login. Keep this exe to yourself:
 
 ```
 dotnet publish src/SavefileSync -r win-x64 -o publish/personal -p:IncludeKey=true

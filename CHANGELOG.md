@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Step by step guide for the Google setup
+- Builds leave the Google key out unless you pass `-p:IncludeKey=true`
+
 ## 0.1.0 (2026-12-25)
 
 First version.
@@ -10,4 +15,4 @@ First version.
 - Restore on another PC, with a list of every file that will change and a backup first
 - Sync history across PCs, and the last 10 versions of each game to go back to
 
-Not tried yet: a real Google account and a real Windows PC. It has been tested against a fake Drive server and in Wine.
+Tested with a real Google Drive, and in Wine. Not tried yet on a real Windows PC.
