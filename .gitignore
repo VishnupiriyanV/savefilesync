@@ -1,0 +1,16 @@
+bin/
+obj/
+publish/
+.vs/
+.vscode/
+.idea/
+*.user
+
+# Google login key and anything it produces
+client_secret*.json
+token*.json
+
+# local notes and tooling
+CLAUDE.md
+AGENTS.md
+.claude/
