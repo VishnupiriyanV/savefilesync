@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Freesynce.ViewModels"
+             xmlns:v="using:Freesynce.Views"
+             xmlns:c="using:Freesynce.Controls"
+             xmlns:d="using:Freesynce.Dialogs"
+             xmlns:s="using:Freesynce"
+             x:Class="Freesynce.Views.HistoryView"
+             x:DataType="vm:MainViewModel">
+  <ScrollViewer>
+      <Grid Margin="28,10,28,90">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="820" /></Grid.ColumnDefinitions>
+        <StackPanel>
+        <TextBlock Text="Sync history" Classes="title" />
+        <ItemsControl ItemsSource="{Binding History}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:HistoryDay">
+              <StackPanel Margin="0,26,0,0">
+                <TextBlock Text="{Binding Title}" Classes="heading" Margin="0,0,0,8" />
+                <ItemsControl ItemsSource="{Binding Rows}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:HistoryRow">
+                      <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" MinHeight="60">
+                        <Grid ColumnDefinitions="84,*,Auto" ColumnSpacing="12">
+                          <TextBlock Text="{Binding Time}" Classes="soft" FontFeatures="+tnum" VerticalAlignment="Center" />
+                          <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding GameName}" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Summary}" Classes="soft small" TextTrimming="CharacterEllipsis" />
+                          </StackPanel>
+                          <Button Grid.Column="2" Content="Restore" VerticalAlignment="Center" IsVisible="{Binding CanRestore}"
+                                  Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).RestoreVersionCommand}"
+                                  CommandParameter="{Binding}" />
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock IsVisible="{Binding HasNoHistory}" Classes="body soft" Margin="0,12,0,0"
+                   Text="Every upload and restore shows up here, from all your PCs. Sync a game to get started." />
+        </StackPanel>
+      </Grid>
+  </ScrollViewer>
+</UserControl>

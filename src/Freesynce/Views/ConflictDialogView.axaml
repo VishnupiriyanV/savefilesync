@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Freesynce.ViewModels"
+             xmlns:v="using:Freesynce.Views"
+             xmlns:c="using:Freesynce.Controls"
+             xmlns:d="using:Freesynce.Dialogs"
+             xmlns:s="using:Freesynce"
+             x:Class="Freesynce.Views.ConflictDialogView"
+             x:DataType="d:ConflictDialog">
+  <Border Classes="dialog" Width="640">
+    <StackPanel>
+      <TextBlock Text="{Binding Title}" Classes="title" />
+      <TextBlock Classes="body soft" Margin="0,8,0,0"
+                 Text="Both have changes the other one doesn't, and saves can't be merged." />
+
+      <Grid ColumnDefinitions="*,1,*" ColumnSpacing="22" Margin="0,24,0,0">
+        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+          <StackPanel Orientation="Horizontal" Spacing="9">
+            <c:Icon Data="{StaticResource IconPc}" /><TextBlock Text="This PC" Classes="heading" />
+          </StackPanel>
+          <TextBlock Grid.Row="1" Text="{Binding LocalWhen}" TextWrapping="Wrap" Margin="0,12,0,0" />
+          <TextBlock Grid.Row="2" Text="{Binding LocalSize}" Classes="soft small" TextWrapping="Wrap" Margin="0,3,0,0" />
+          <TextBlock Grid.Row="3" Text="{Binding LocalEffect}" Classes="body soft small" LineHeight="19" Margin="0,14,0,18" />
+          <Button Grid.Row="4" Content="Keep this PC's saves" HorizontalAlignment="Stretch" Command="{Binding KeepLocalCommand}" />
+        </Grid>
+        <Border Grid.Column="1" Background="{StaticResource Line}" />
+        <Grid Grid.Column="2" RowDefinitions="Auto,Auto,Auto,*,Auto">
+          <StackPanel Orientation="Horizontal" Spacing="9">
+            <c:Icon Data="{StaticResource IconCloud}" /><TextBlock Text="Cloud" Classes="heading" />
+          </StackPanel>
+          <TextBlock Grid.Row="1" Text="{Binding CloudWhen}" TextWrapping="Wrap" Margin="0,12,0,0" />
+          <TextBlock Grid.Row="2" Text="{Binding CloudSize}" Classes="soft small" TextWrapping="Wrap" Margin="0,3,0,0" />
+          <TextBlock Grid.Row="3" Text="{Binding CloudEffect}" Classes="body soft small" LineHeight="19" Margin="0,14,0,18" />
+          <Button Grid.Row="4" Content="Keep the cloud saves" HorizontalAlignment="Stretch" Command="{Binding KeepCloudCommand}" />
+        </Grid>
+      </Grid>
+      <Button Classes="quiet" Content="Decide later" HorizontalAlignment="Center" Margin="0,18,0,-8" Command="{Binding DismissCommand}" />
+    </StackPanel>
+  </Border>
+</UserControl>
