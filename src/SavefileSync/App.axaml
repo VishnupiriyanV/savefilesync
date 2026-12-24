@@ -1,0 +1,39 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SavefileSync.App"
+             Name="Savefile Sync"
+             RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="/Assets/Icons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <SolidColorBrush x:Key="Ground" Color="#0F1513" />
+      <SolidColorBrush x:Key="Surface" Color="#18201D" />
+      <SolidColorBrush x:Key="Raised" Color="#222C28" />
+      <SolidColorBrush x:Key="RaisedHover" Color="#2C3833" />
+      <SolidColorBrush x:Key="Line" Color="#2A3530" />
+      <SolidColorBrush x:Key="Ink" Color="#EDF3F0" />
+      <SolidColorBrush x:Key="InkSoft" Color="#A3B0AB" />
+      <SolidColorBrush x:Key="Accent" Color="#6BE3B4" />
+      <SolidColorBrush x:Key="AccentHover" Color="#8CF0C8" />
+      <SolidColorBrush x:Key="OnAccent" Color="#0B2118" />
+      <SolidColorBrush x:Key="Danger" Color="#FF8A75" />
+      <SolidColorBrush x:Key="TextControlBackground" Color="#0F1513" />
+      <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#0F1513" />
+      <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#0F1513" />
+      <SolidColorBrush x:Key="TextControlBorderBrush" Color="#4B5A53" />
+      <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#6F7C76" />
+      <SolidColorBrush x:Key="Shade" Color="#C0080C0A" />
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Dark" Accent="#6BE3B4" RegionColor="#0F1513" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="/Assets/Styles.axaml" />
+  </Application.Styles>
+</Application>
