@@ -23,7 +23,7 @@
 
       <Grid IsVisible="{Binding IsSignedIn}" ColumnDefinitions="Auto,Auto,*,Auto" Margin="28,18,28,14">
         <StackPanel Orientation="Horizontal" Spacing="11" Margin="0,0,28,0">
-          <v:Logo Width="28" Height="28" />
+          <Image Source="/Assets/logo-small.png" Width="32" Height="32" />
           <TextBlock Text="Savefile Sync" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
         </StackPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">

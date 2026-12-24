@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" width="112" alt="A pixel art pirate in a cloud">
+
 # Savefile Sync
 
 A small Windows app that keeps your game saves in your own Google Drive.
