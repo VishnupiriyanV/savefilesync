@@ -59,7 +59,7 @@ public sealed class AppTests : IDisposable
         await dialog.PickCoverCommand.ExecuteAsync(null);
         await dialog.PickFolderCommand.ExecuteAsync(null);
         Assert.Equal("Game", dialog.Name);
-        dialog.Name = "Stardew Valley";
+        dialog.Name = "SuperTuxKart";
         Shoot(window, "add");
         await dialog.SaveCommand.ExecuteAsync(null);
         await Until(() => main.IsIdle && main.Games.Count == 1);
@@ -96,10 +96,10 @@ public sealed class AppTests : IDisposable
     [AvaloniaFact]
     public async Task New_pc_asks_before_restoring()
     {
-        await SeedAsync("Hades");
+        await SeedAsync("Mindustry");
         var bob = _world.NewPc("bob");
-        bob.Write("Hades/slot1.sav", "old run");
-        bob.Write("Hades/screenshots/old.png", "x");
+        bob.Write("Mindustry/slot1.sav", "old run");
+        bob.Write("Mindustry/screenshots/old.png", "x");
         var (window, main) = Open(bob);
         await main.StartAsync();
         var game = main.Games.Single();
@@ -110,7 +110,7 @@ public sealed class AppTests : IDisposable
         Shoot(window, "conflict");
         main.Dialog!.Dismiss();
         await syncing;
-        Assert.Equal("old run", bob.Read("Hades/slot1.sav"));
+        Assert.Equal("old run", bob.Read("Mindustry/slot1.sav"));
 
         await main.SelectCommand.ExecuteAsync(game);
         syncing = main.RestoreVersionCommand.ExecuteAsync(main.Versions.Single());
@@ -118,23 +118,23 @@ public sealed class AppTests : IDisposable
         Shoot(window, "restore");
         Click(window, "Not now");
         await syncing;
-        Assert.Equal("old run", bob.Read("Hades/slot1.sav"));
+        Assert.Equal("old run", bob.Read("Mindustry/slot1.sav"));
 
         syncing = main.RestoreVersionCommand.ExecuteAsync(main.Versions.Single());
         await Until(() => main.Dialog is RestoreDialog);
         Click(window, "Replace saves");
         await syncing;
-        Assert.Equal("Hades save", bob.Read("Hades/slot1.sav"));
+        Assert.Equal("Mindustry save", bob.Read("Mindustry/slot1.sav"));
         Assert.True(game.IsInSync);
     }
 
     [AvaloniaFact]
     public async Task Sync_all_uploads_restores_and_reports_problems()
     {
-        await SeedAsync("Hades", "Celeste");
+        await SeedAsync("Mindustry", "Freeciv");
         var bob = _world.NewPc("bob");
-        bob.Write("Zelda/z.sav", "z");
-        await bob.Engine.AddAsync("Zelda", Path.Combine(bob.Saves, "Zelda"));
+        bob.Write("Widelands/z.sav", "z");
+        await bob.Engine.AddAsync("Widelands", Path.Combine(bob.Saves, "Widelands"));
         var (window, main) = Open(bob);
         await main.StartAsync();
         Assert.Equal("3 games are out of sync", main.Summary);
@@ -142,12 +142,12 @@ public sealed class AppTests : IDisposable
         var syncing = main.SyncAllCommand.ExecuteAsync(null);
         await Until(() => main.Dialog is RestoreDialog);
         Click(window, "Add saves");
-        await Until(() => main.Dialog is RestoreDialog { Title: var t } && t.Contains("Hades"));
+        await Until(() => main.Dialog is RestoreDialog { Title: var t } && t.Contains("Mindustry"));
         Click(window, "Not now");
         await syncing;
 
-        Assert.Equal("Celeste save", bob.Read("Celeste/slot1.sav"));
-        Assert.False(bob.Has("Hades/slot1.sav"));
+        Assert.Equal("Freeciv save", bob.Read("Freeciv/slot1.sav"));
+        Assert.False(bob.Has("Mindustry/slot1.sav"));
         Assert.Equal("1 game is out of sync", main.Summary);
         Assert.Equal("2 games synced.", main.Notice!.Text);
     }
@@ -155,7 +155,7 @@ public sealed class AppTests : IDisposable
     [AvaloniaFact]
     public async Task Restore_can_go_to_another_folder()
     {
-        await SeedAsync("Hades");
+        await SeedAsync("Mindustry");
         var bob = _world.NewPc("bob");
         var (_, main) = Open(bob);
         await main.StartAsync();
@@ -175,7 +175,7 @@ public sealed class AppTests : IDisposable
     [AvaloniaFact]
     public async Task Full_library_and_history()
     {
-        await SeedAsync("Celeste", "Hades", "Hollow Knight", "Stardew Valley", "The Witcher 3: Wild Hunt Complete Edition");
+        await SeedAsync("Freeciv", "Mindustry", "Naev", "SuperTuxKart", "The Battle for Wesnoth: Heir to the Throne");
         var bob = _world.NewPc("bob");
         var states = await _alice.Engine.LoadAsync();
         var colours = new[] { ("#7A4FA3", "#E58FB1"), ("#8C1F28", "#F0803C"), ("#1F3A5F", "#9CC5E8"), ("#E2A04A", "#5B7F3A") };
@@ -186,10 +186,10 @@ public sealed class AppTests : IDisposable
         }
 
         await bob.Engine.RestoreAsync(await bob.Engine.PlanRestoreAsync(states[1].Game));
-        bob.Write("Hades/slot1.sav", "bob run");
+        bob.Write("Mindustry/slot1.sav", "bob run");
         await bob.Engine.UploadAsync((await bob.Engine.RefreshAsync(states[1].Game.Id)).Game);
-        _alice.Write("Celeste/slot1.sav", "newer");
-        Directory.Delete(Path.Combine(_alice.Saves, "Hollow Knight"), recursive: true);
+        _alice.Write("Freeciv/slot1.sav", "newer");
+        Directory.Delete(Path.Combine(_alice.Saves, "Naev"), recursive: true);
 
         var (window, main) = Open(_alice);
         await main.StartAsync();
@@ -221,11 +221,11 @@ public sealed class AppTests : IDisposable
     [AvaloniaFact]
     public async Task Coming_back_to_the_window_notices_new_saves()
     {
-        await SeedAsync("Hades");
+        await SeedAsync("Mindustry");
         var (_, main) = Open(_alice);
         await main.StartAsync();
         Assert.True(main.Games[0].IsInSync);
-        _alice.Write("Hades/slot1.sav", "another run");
+        _alice.Write("Mindustry/slot1.sav", "another run");
         main.SkipRecheckDelay();
         await main.RecheckAsync();
         Assert.Equal(SyncStatus.LocalNewer, main.Games[0].Status);
@@ -234,8 +234,8 @@ public sealed class AppTests : IDisposable
     [AvaloniaFact]
     public async Task Stopping_and_closing_mid_upload()
     {
-        await SeedAsync("Hades");
-        _alice.Write("Hades/slot1.sav", "another run");
+        await SeedAsync("Mindustry");
+        _alice.Write("Mindustry/slot1.sav", "another run");
         var slow = new SlowStore(new FolderStore(_world.CloudFolder));
         var (window, main) = Open(_alice, new TestAccount(slow));
         await main.StartAsync();
@@ -252,7 +252,7 @@ public sealed class AppTests : IDisposable
         await Until(() => !window.IsVisible);
 
         var bob = _world.NewPc("bob");
-        Assert.Equal("Hades save{}".Length, (await bob.State()).Game.Head!.Size);
+        Assert.Equal("Mindustry save{}".Length, (await bob.State()).Game.Head!.Size);
     }
 
     [AvaloniaFact]

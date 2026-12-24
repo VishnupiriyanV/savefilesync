@@ -16,7 +16,7 @@ public sealed record Game
     public required string Id { get; init; }
     public required string Name { get; init; }
 
-    /// <summary>Portable path, e.g. {AppData}/StardewValley/Saves.</summary>
+    /// <summary>Portable path, e.g. {AppData}/SuperTuxKart/Saves.</summary>
     public required string SavePath { get; init; }
 
     public bool IsFile { get; init; }

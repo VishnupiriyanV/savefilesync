@@ -42,7 +42,7 @@ them wrong. An empty save folder never counts as newer, so it can't replace good
 
 ## Save locations
 
-Paths are stored relative to Windows folders, for example `{AppData}/StardewValley/Saves`. Known ones are
+Paths are stored relative to Windows folders, for example `{AppData}/SuperTuxKart/Saves`. Known ones are
 `Home`, `AppData`, `LocalAppData`, `LocalLow`, `Documents`, `SavedGames`, `ProgramData`, `PublicDocuments` and
 `Steam`. If a location doesn't exist on a PC, such as a missing drive, the app asks for a folder and remembers it
 for that PC only.
