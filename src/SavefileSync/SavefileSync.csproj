@@ -19,8 +19,9 @@
   <ItemGroup>
     <InternalsVisibleTo Include="SavefileSync.Tests" />
     <AvaloniaResource Include="Assets/**" />
+    <!-- Only when asked for, so a build meant for others can't carry the key by accident -->
     <EmbeddedResource Include="client_secret.json" LogicalName="client_secret.json"
-                      Condition="Exists('client_secret.json')" />
+                      Condition="'$(IncludeKey)' == 'true'" />
   </ItemGroup>
 
   <ItemGroup>

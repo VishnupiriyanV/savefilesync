@@ -37,8 +37,12 @@ Google wants every app that uses Drive to have its own key.
 
 Pick that file when Savefile Sync asks for it. On another PC you need the same file again.
 
-To avoid that, save it as `src/SavefileSync/client_secret.json` and build the exe yourself. The key is then
-part of the exe, and a new PC only needs the exe and your login.
+To avoid that, save it as `src/SavefileSync/client_secret.json` and build your own exe with the key inside. A new
+PC then only needs that exe and your login. Keep this exe to yourself:
+
+```
+dotnet publish src/SavefileSync -r win-x64 -o publish/personal -p:IncludeKey=true
+```
 
 Git ignores the key. Keep using the same Google Cloud project: Drive ties the saves to it, and a key from
 a different project won't see them.
